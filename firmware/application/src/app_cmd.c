@@ -1626,6 +1626,18 @@ static data_frame_tx_t *before_reader_run(uint16_t cmd, uint16_t status, uint16_
     return NULL;
 }
 
+/**
+ * before LF T5577 write: auto-switch to reader mode if currently in tag/emulator mode,
+ * so writes work without requiring the user to manually switch modes first.
+ */
+static data_frame_tx_t *before_lf_write_run(uint16_t cmd, uint16_t status, uint16_t length, uint8_t *data) {
+    device_mode_t mode = get_device_mode();
+    if (mode != DEVICE_MODE_READER) {
+        reader_mode_enter();
+    }
+    return NULL;
+}
+
 
 /**
  * before reader run, reset reader and on antenna,
@@ -1907,14 +1919,14 @@ static cmd_data_map_t m_data_cmd_map[] = {
     {    DATA_CMD_MF1_CHECK_KEYS_ON_BLOCK,      before_hf_reader_run,        cmd_processor_mf1_check_keys_on_block,       after_hf_reader_run    },
 
     {    DATA_CMD_EM410X_SCAN,                  before_reader_run,           cmd_processor_em410x_scan,                   NULL                   },
-    {    DATA_CMD_EM410X_WRITE_TO_T55XX,        before_reader_run,           cmd_processor_em410x_write_to_t55xx,         NULL                   },
-    {    DATA_CMD_EM410X_ELECTRA_WRITE_TO_T55XX,before_reader_run,           cmd_processor_em410x_electra_write_to_t55xx, NULL                   },
+    {    DATA_CMD_EM410X_WRITE_TO_T55XX,        before_lf_write_run,         cmd_processor_em410x_write_to_t55xx,         NULL                   },
+    {    DATA_CMD_EM410X_ELECTRA_WRITE_TO_T55XX,before_lf_write_run,         cmd_processor_em410x_electra_write_to_t55xx, NULL                   },
     {    DATA_CMD_HIDPROX_SCAN,                 before_reader_run,           cmd_processor_hidprox_scan,                  NULL                   },
-    {    DATA_CMD_HIDPROX_WRITE_TO_T55XX,       before_reader_run,           cmd_processor_hidprox_write_to_t55xx,        NULL                   },
+    {    DATA_CMD_HIDPROX_WRITE_TO_T55XX,       before_lf_write_run,         cmd_processor_hidprox_write_to_t55xx,        NULL                   },
     {    DATA_CMD_VIKING_SCAN,                  before_reader_run,           cmd_processor_viking_scan,                   NULL                   },
-    {    DATA_CMD_VIKING_WRITE_TO_T55XX,        before_reader_run,           cmd_processor_viking_write_to_t55xx,         NULL                   },
+    {    DATA_CMD_VIKING_WRITE_TO_T55XX,        before_lf_write_run,         cmd_processor_viking_write_to_t55xx,         NULL                   },
     {    DATA_CMD_IOPROX_SCAN,                  before_reader_run,           cmd_processor_ioprox_scan,                   NULL                   },
-    {    DATA_CMD_IOPROX_WRITE_TO_T55XX,        before_reader_run,           cmd_processor_ioprox_write_to_t55xx,         NULL                   },
+    {    DATA_CMD_IOPROX_WRITE_TO_T55XX,        before_lf_write_run,         cmd_processor_ioprox_write_to_t55xx,         NULL                   },
     {    DATA_CMD_ADC_GENERIC_READ,             before_reader_run,           cmd_processor_generic_read,                  NULL                   },
 
     {    DATA_CMD_HF14A_SET_FIELD_ON,           before_reader_run,           cmd_processor_hf14a_set_field_on,            NULL                   },

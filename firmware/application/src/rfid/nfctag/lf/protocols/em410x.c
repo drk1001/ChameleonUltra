@@ -28,6 +28,9 @@
 
 #define EM_T55XX_BLOCK_COUNT (3)
 
+// Standard Electra protocol epilogue — fixed value emitted by all Electra tags
+#define EM_ELECTRA_STANDARD_EPILOGUE (0x7E1EAAAAAAAAAAAA)
+
 #define EM_READ_TIME1_BASE (0x40)
 #define EM_READ_TIME2_BASE (0x60)
 #define EM_READ_TIME3_BASE (0x80)
@@ -331,7 +334,9 @@ const nrf_pwm_sequence_t *em410x_modulator(em410x_codec *d, uint8_t *buf) {
 };
 
 const nrf_pwm_sequence_t *em410x_electra_modulator(em410x_codec *d, uint8_t *buf) {
-    uint64_t data[] = {em410x_raw_data(buf), em410x_raw_epilogue(buf)};
+    uint64_t epilogue = em410x_raw_epilogue(buf);
+    if (epilogue == 0) epilogue = EM_ELECTRA_STANDARD_EPILOGUE;
+    uint64_t data[] = {em410x_raw_data(buf), epilogue};
     uint16_t output_index = 0;
 
     for (int frame = 0; frame < 2; frame++) {
@@ -421,6 +426,7 @@ uint8_t em410x_t55xx_writer(uint8_t *uid, uint32_t *blks) {
 uint8_t em410x_electra_t55xx_writer(uint8_t *uid, uint32_t *blks) {
     uint64_t raw_data = em410x_raw_data(uid);
     uint64_t raw_epilogue = em410x_raw_epilogue(uid);
+    if (raw_epilogue == 0) raw_epilogue = EM_ELECTRA_STANDARD_EPILOGUE;
 
     blks[0] = T5577_EM410X_ELECTRA_CONFIG;
     blks[1] = raw_data >> 32;
